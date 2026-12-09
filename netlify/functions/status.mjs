@@ -1,0 +1,20 @@
+// GET /api/status -> the current or last audit run, plus which settings are configured.
+
+import { publicSetup } from "../shared/config.mjs";
+import { json, requireSession } from "../shared/http.mjs";
+import { isRunInProgress, readStatus } from "../shared/store.mjs";
+
+export default async (request) => {
+  const [config, denied] = await requireSession(request);
+  if (denied) return denied;
+
+  const status = await readStatus();
+  // A run that has gone quiet for longer than the background limit has died.
+  const run = status.state === "running" && !isRunInProgress(status)
+    ? { ...status, state: "error", error: "The audit stopped before finishing. Check the function log in Netlify." }
+    : status;
+
+  return json({ run, setup: publicSetup(config) });
+};
+
+export const config = { path: "/api/status" };

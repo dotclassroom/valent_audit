@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+[dev]
+  command = "npm run dev:vite"
+  targetPort = 5173
+  port = 8888
+  framework = "#custom"
+
+# Single-page app: any path that isn't a real file serves the dashboard.
+# Real files (login.html, assets) win because this rule isn't forced.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
