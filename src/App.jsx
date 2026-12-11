@@ -11,7 +11,7 @@ function SetupChecklist({ setup }) {
     { done: setup.configured.clientUrl, label: "CLIENT_URL" },
     { done: setup.configured.ahrefs, label: "AHREFS_API_KEY" },
     { done: setup.configured.gsc, label: "GSC_SITE_URL, GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY" },
-    { done: setup.configured.psiKey, label: "PSI_API_KEY (optional, raises PageSpeed quota)" },
+    { done: setup.configured.psiKey, label: "PSI_API_KEY (without it PageSpeed usually fails on quota)" },
   ];
   const missing = items.filter((item) => !item.done);
   if (!missing.length) return null;

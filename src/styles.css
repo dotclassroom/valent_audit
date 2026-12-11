@@ -140,3 +140,23 @@ tbody tr:hover { background: #fafbfc; }
   .grid { grid-template-columns: 1fr; }
   .topbar-inner, .section-nav, main { padding-left: 16px; padding-right: 16px; }
 }
+
+/* Source tags: which API populates each theme, card and KPI. */
+.theme-title-row, .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.theme-title-row { flex-wrap: wrap; }
+.card-title-row { align-items: flex-start; }
+.source-tags { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.source-tag {
+  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  padding: 1px 8px; border-radius: 999px; border: 1px solid transparent;
+  font-size: 11.5px; font-weight: 600; line-height: 18px; color: var(--text-primary); white-space: nowrap;
+}
+.source-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.source-gsc { background: #e8f1fc; border-color: #c4dbf5; }
+.source-gsc .source-dot { background: #257de0; }
+.source-ahrefs { background: #fdeee6; border-color: #f7cdb5; }
+.source-ahrefs .source-dot { background: #f47230; }
+.source-psi { background: #f0ebfb; border-color: #d6c8f3; }
+.source-psi .source-dot { background: #7a4fd6; }
+.source-none { background: transparent; border: 1px dashed #c9cdd2; color: var(--text-secondary); }
+.source-error .source-tag { margin-right: 4px; vertical-align: 1px; }

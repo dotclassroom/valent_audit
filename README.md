@@ -15,7 +15,7 @@ It is a first step towards the full Valent Report reporting stack, not a replace
 | Accuracy | Are we understood? | Not measured yet (placeholder) |
 | Site health | *(not yet assigned to a theme)* | PageSpeed Insights for the homepage plus the top 5 Search Console pages, mobile and desktop: Lighthouse scores and real-user Core Web Vitals |
 
-The theme mapping is a draft. Theme names and descriptions live in `src/themes.js`; which metric sits where is in `src/sections.jsx`.
+Each theme heading, card and KPI carries a coloured tag naming its source (GSC, Ahrefs, PageSpeed), so each source can be brought live and checked on its own. The theme mapping is a draft. Theme names and descriptions live in `src/themes.js`; which metric sits where is in `src/sections.jsx`.
 
 ## How it works
 
@@ -52,7 +52,7 @@ Set these under **Project configuration → Environment variables**. Tick **Cont
 | `AHREFS_API_KEY` | | Ahrefs → Account settings → API keys. |
 | `GOOGLE_CLIENT_EMAIL` | `audit@project.iam.gserviceaccount.com` | `client_email` from the service account JSON. |
 | `GOOGLE_PRIVATE_KEY` | `-----BEGIN PRIVATE KEY-----\n…` | `private_key` from the same JSON, pasted as is. |
-| `PSI_API_KEY` | | Optional, but without it Google's shared PageSpeed quota runs out fast. |
+| `PSI_API_KEY` | | Needed in practice: without a key, PageSpeed shares a public daily quota that is often already used up, and every run fails with error 429. |
 | `SAMPLE_MODE` | `true` | Optional. Generates made-up data and calls no APIs. Remove it (or set `false`) for real audits. |
 
 **Try it first with sample data:** set only `DASHBOARD_PASSWORD` and `SAMPLE_MODE=true`, deploy, sign in and press Run audit.

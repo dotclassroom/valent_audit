@@ -33,14 +33,14 @@ function PageLink({ url }) {
 
 function Presence({ gsc, weekly }) {
   return (
-    <Section theme={theme("presence")}>
+    <Section theme={theme("presence")} sources={["gsc"]}>
       {!gsc.ok ? (
-        <SourceError source="Search Console" error={gsc.error} />
+        <SourceError source="gsc" error={gsc.error} />
       ) : (
         <>
           <KpiRow>
-            <Kpi label="Impressions" value={formatCompact(gsc.data.current.impressions)} current={gsc.data.current.impressions} previous={gsc.data.previous.impressions} note={rangeNote(gsc.data)} />
-            <Kpi
+            <Kpi source="gsc" label="Impressions" value={formatCompact(gsc.data.current.impressions)} current={gsc.data.current.impressions} previous={gsc.data.previous.impressions} note={rangeNote(gsc.data)} />
+            <Kpi source="gsc"
               label="Average position"
               value={formatPosition(gsc.data.current.position)}
               current={gsc.data.current.position}
@@ -50,14 +50,14 @@ function Presence({ gsc, weekly }) {
             />
           </KpiRow>
           <Grid>
-            <Card title="Weekly impressions" subtitle="Google Search, last 12 months">
+            <Card source="gsc" title="Weekly impressions" subtitle="Google Search, last 12 months">
               <TrendChart data={weekly} xKey="week" yKey="impressions" formatValue={formatCompact} formatTooltip={formatNumber} />
             </Card>
-            <Card title="Weekly average position" subtitle="Impression-weighted; higher on the chart is better">
+            <Card source="gsc" title="Weekly average position" subtitle="Impression-weighted; higher on the chart is better">
               <TrendChart data={weekly} xKey="week" yKey="position" formatValue={formatPosition} reversed />
             </Card>
           </Grid>
-          <Card title="Top queries by impressions" subtitle="Last 28 days" wide>
+          <Card source="gsc" title="Top queries by impressions" subtitle="Last 28 days" wide>
             <DataTable
               caption="Top queries by impressions"
               rows={gsc.data.topQueriesByImpressions}
@@ -112,24 +112,24 @@ function BrandSplit({ split }) {
 
 function Preference({ gsc, weekly }) {
   return (
-    <Section theme={theme("preference")}>
+    <Section theme={theme("preference")} sources={["gsc"]}>
       {!gsc.ok ? (
-        <SourceError source="Search Console" error={gsc.error} />
+        <SourceError source="gsc" error={gsc.error} />
       ) : (
         <>
           <KpiRow>
-            <Kpi label="Clicks" value={formatCompact(gsc.data.current.clicks)} current={gsc.data.current.clicks} previous={gsc.data.previous.clicks} note={rangeNote(gsc.data)} />
-            <Kpi label="Click-through rate" value={formatPercent(gsc.data.current.ctr)} current={gsc.data.current.ctr} previous={gsc.data.previous.ctr} />
+            <Kpi source="gsc" label="Clicks" value={formatCompact(gsc.data.current.clicks)} current={gsc.data.current.clicks} previous={gsc.data.previous.clicks} note={rangeNote(gsc.data)} />
+            <Kpi source="gsc" label="Click-through rate" value={formatPercent(gsc.data.current.ctr)} current={gsc.data.current.ctr} previous={gsc.data.previous.ctr} />
           </KpiRow>
           <Grid>
-            <Card title="Weekly clicks" subtitle="Google Search, last 12 months">
+            <Card source="gsc" title="Weekly clicks" subtitle="Google Search, last 12 months">
               <TrendChart data={weekly} xKey="week" yKey="clicks" formatValue={formatCompact} formatTooltip={formatNumber} />
             </Card>
-            <Card title="Weekly click-through rate" subtitle="Clicks ÷ impressions">
+            <Card source="gsc" title="Weekly click-through rate" subtitle="Clicks ÷ impressions">
               <TrendChart data={weekly} xKey="week" yKey="ctr" formatValue={(value) => formatPercent(value)} />
             </Card>
           </Grid>
-          <Card title="Branded vs non-branded clicks" subtitle="Last 28 days" wide>
+          <Card source="gsc" title="Branded vs non-branded clicks" subtitle="Last 28 days" wide>
             <BrandSplit split={gsc.data.brandSplit} />
           </Card>
         </>
@@ -140,12 +140,12 @@ function Preference({ gsc, weekly }) {
 
 function Relevance({ gsc, ahrefs }) {
   return (
-    <Section theme={theme("relevance")}>
+    <Section theme={theme("relevance")} sources={["gsc", "ahrefs"]}>
       {!gsc.ok ? (
-        <SourceError source="Search Console" error={gsc.error} />
+        <SourceError source="gsc" error={gsc.error} />
       ) : (
         <Grid>
-          <Card title="Top queries by clicks" subtitle="Search Console, last 28 days">
+          <Card source="gsc" title="Top queries by clicks" subtitle="Last 28 days">
             <DataTable
               caption="Top queries by clicks"
               rows={gsc.data.topQueriesByClicks}
@@ -156,7 +156,7 @@ function Relevance({ gsc, ahrefs }) {
               ]}
             />
           </Card>
-          <Card title="Top pages by clicks" subtitle="Search Console, last 28 days">
+          <Card source="gsc" title="Top pages by clicks" subtitle="Last 28 days">
             <DataTable
               caption="Top pages by clicks"
               rows={gsc.data.topPages}
@@ -170,9 +170,9 @@ function Relevance({ gsc, ahrefs }) {
         </Grid>
       )}
       {!ahrefs.ok ? (
-        <SourceError source="Ahrefs" error={ahrefs.error} />
+        <SourceError source="ahrefs" error={ahrefs.error} />
       ) : (
-        <Card title="Top pages by estimated organic traffic" subtitle="Ahrefs estimate of monthly Google visits, all countries" wide>
+        <Card source="ahrefs" title="Top pages by estimated organic traffic" subtitle="Ahrefs estimate of monthly Google visits, all countries" wide>
           <DataTable
             caption="Top pages by estimated organic traffic"
             rows={ahrefs.data.topPages}
@@ -193,8 +193,8 @@ function Relevance({ gsc, ahrefs }) {
 function Authority({ ahrefs, snapshotMode }) {
   if (!ahrefs.ok) {
     return (
-      <Section theme={theme("authority")}>
-        <SourceError source="Ahrefs" error={ahrefs.error} />
+      <Section theme={theme("authority")} sources={["ahrefs"]}>
+        <SourceError source="ahrefs" error={ahrefs.error} />
       </Section>
     );
   }
@@ -202,17 +202,17 @@ function Authority({ ahrefs, snapshotMode }) {
   const firstDr = data.domainRatingHistory[0]?.value;
   const firstRd = data.referringDomainsHistory[0]?.value;
   return (
-    <Section theme={theme("authority")}>
+    <Section theme={theme("authority")} sources={["ahrefs"]}>
       <KpiRow>
-        <Kpi label="Domain Rating" value={data.domainRating ?? "–"} note={firstDr != null ? `${firstDr} twelve months ago` : null} />
-        <Kpi label="Referring domains" value={formatNumber(data.backlinks.liveReferringDomains)} note={firstRd != null ? `${formatNumber(firstRd)} twelve months ago` : null} />
-        <Kpi label="Live backlinks" value={formatCompact(data.backlinks.live)} note={`${formatCompact(data.backlinks.allTime)} found all-time`} />
+        <Kpi source="ahrefs" label="Domain Rating" value={data.domainRating ?? "–"} note={firstDr != null ? `${firstDr} twelve months ago` : null} />
+        <Kpi source="ahrefs" label="Referring domains" value={formatNumber(data.backlinks.liveReferringDomains)} note={firstRd != null ? `${formatNumber(firstRd)} twelve months ago` : null} />
+        <Kpi source="ahrefs" label="Live backlinks" value={formatCompact(data.backlinks.live)} note={`${formatCompact(data.backlinks.allTime)} found all-time`} />
       </KpiRow>
       <Grid>
-        <Card title="Domain Rating" subtitle="Ahrefs, monthly, 0–100">
+        <Card source="ahrefs" title="Domain Rating" subtitle="Monthly, 0–100">
           <TrendChart data={data.domainRatingHistory} xKey="date" yKey="value" xLabel="" formatValue={(value) => value?.toFixed(1)} />
         </Card>
-        <Card title="Referring domains" subtitle="Ahrefs, monthly">
+        <Card source="ahrefs" title="Referring domains" subtitle="Monthly">
           <TrendChart data={data.referringDomainsHistory} xKey="date" yKey="value" xLabel="" formatValue={formatCompact} formatTooltip={formatNumber} />
         </Card>
       </Grid>
@@ -235,8 +235,8 @@ function Accuracy() {
 function SiteHealth({ psi }) {
   if (!psi.ok) {
     return (
-      <Section theme={SITE_HEALTH}>
-        <SourceError source="PageSpeed Insights" error={psi.error} />
+      <Section theme={SITE_HEALTH} sources={["psi"]}>
+        <SourceError source="psi" error={psi.error} />
       </Section>
     );
   }
@@ -248,8 +248,8 @@ function SiteHealth({ psi }) {
   const failed = psi.data.runs.filter((run) => !run.ok);
   const fieldOf = (row) => row.mobile?.field;
   return (
-    <Section theme={SITE_HEALTH}>
-      <Card title="PageSpeed and Core Web Vitals" subtitle="Lighthouse scores out of 100; real-user Core Web Vitals from the Chrome UX Report (mobile, 75th percentile)" wide>
+    <Section theme={SITE_HEALTH} sources={["psi"]}>
+      <Card source="psi" title="PageSpeed and Core Web Vitals" subtitle="Lighthouse scores out of 100; real-user Core Web Vitals from the Chrome UX Report (mobile, 75th percentile)" wide>
         <DataTable
           caption="PageSpeed results by page"
           initialRows={rows.length}
@@ -274,7 +274,7 @@ function SiteHealth({ psi }) {
           Lab scores vary a few points between runs. "Whole site" means Google lacked enough visits to this page, so it reports the site's figures.
         </p>
         {failed.length > 0 && (
-          <SourceError source="Some PageSpeed" error={failed.map((run) => `${shortUrl(run.url)} (${run.strategy}): ${run.error}`).join(" · ")} />
+          <SourceError source="psi" error={failed.map((run) => `${shortUrl(run.url)} (${run.strategy}): ${run.error}`).join(" · ")} />
         )}
       </Card>
     </Section>

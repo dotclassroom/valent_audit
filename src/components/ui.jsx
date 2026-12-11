@@ -1,13 +1,35 @@
 import { useState } from "react";
 import { change, formatPercent } from "../format.js";
+import { SOURCES } from "../sources.js";
 
-export function Section({ theme, children }) {
+// A small coloured label naming the data source, e.g. "GSC".
+export function SourceTag({ source }) {
+  const info = SOURCES[source];
+  if (!info) return null;
+  return (
+    <span className={`source-tag source-${source}`} title={`Data from ${info.name}`}>
+      <span className="source-dot" aria-hidden="true" />
+      {info.label}
+    </span>
+  );
+}
+
+export function Section({ theme, sources = [], children }) {
   return (
     <section className="theme" id={theme.id} aria-labelledby={`${theme.id}-title`}>
       <header className="theme-header">
-        <h2 id={`${theme.id}-title`}>
-          {theme.name} <span className="theme-question">{theme.question}</span>
-        </h2>
+        <div className="theme-title-row">
+          <h2 id={`${theme.id}-title`}>
+            {theme.name} <span className="theme-question">{theme.question}</span>
+          </h2>
+          <span className="source-tags" aria-label="Data sources">
+            {sources.length ? (
+              sources.map((source) => <SourceTag key={source} source={source} />)
+            ) : (
+              <span className="source-tag source-none">No source yet</span>
+            )}
+          </span>
+        </div>
         <p className="muted">{theme.summary}</p>
       </header>
       {children}
@@ -15,10 +37,15 @@ export function Section({ theme, children }) {
   );
 }
 
-export function Card({ title, subtitle, children, wide = false }) {
+export function Card({ title, subtitle, source, children, wide = false }) {
   return (
     <div className={`card${wide ? " card-wide" : ""}`}>
-      {title && <h3>{title}</h3>}
+      {(title || source) && (
+        <div className="card-title-row">
+          {title && <h3>{title}</h3>}
+          {source && <SourceTag source={source} />}
+        </div>
+      )}
       {subtitle && <p className="card-subtitle muted">{subtitle}</p>}
       {children}
     </div>
@@ -34,11 +61,14 @@ export function KpiRow({ children }) {
 }
 
 // A headline number, with its change against the previous period when there is one.
-export function Kpi({ label, value, current, previous, lowerIsBetter = false, note }) {
+export function Kpi({ label, value, current, previous, lowerIsBetter = false, note, source }) {
   const delta = change(current, previous, { lowerIsBetter });
   return (
     <div className="kpi">
-      <div className="kpi-label">{label}</div>
+      <div className="card-title-row">
+        <div className="kpi-label">{label}</div>
+        {source && <SourceTag source={source} />}
+      </div>
       <div className="kpi-value">{value}</div>
       {delta && (
         <div className={`kpi-delta ${delta.direction}`}>
@@ -55,9 +85,10 @@ export function Kpi({ label, value, current, previous, lowerIsBetter = false, no
 
 // Shown in place of a source's content when that source failed in this audit.
 export function SourceError({ source, error }) {
+  const info = SOURCES[source];
   return (
     <div className="source-error" role="status">
-      <strong>{source} data unavailable in this audit.</strong> <span>{error}</span>
+      {info && <SourceTag source={source} />} <strong>{info?.name ?? source} data unavailable in this audit.</strong> <span>{error}</span>
     </div>
   );
 }
