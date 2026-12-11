@@ -211,3 +211,13 @@ test("PageSpeed explains a missing or unreadable CLIENT_URL", async () => {
   assert.match(bad.sources.psi.error, /is set to "not a url"/);
   assert.equal(publicSetup(readConfig((name) => ({ CLIENT_URL: "not a url" })[name])).configured.clientUrl, false);
 });
+
+test("service account values pasted with JSON quotes still work", () => {
+  const env = {
+    GOOGLE_CLIENT_EMAIL: '"audit@proj.iam.gserviceaccount.com",',
+    GOOGLE_PRIVATE_KEY: '"-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n",',
+  };
+  const config = readConfig((name) => env[name]);
+  assert.equal(config.google.clientEmail, "audit@proj.iam.gserviceaccount.com");
+  assert.equal(config.google.privateKey, "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n");
+});

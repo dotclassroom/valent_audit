@@ -6,6 +6,13 @@ function defaultGetEnv(name) {
   return globalThis.process?.env?.[name];
 }
 
+// Values copied out of the service account JSON often keep their quotes
+// and a trailing comma: "-----BEGIN PRIVATE KEY-----\n...",
+function unquote(value) {
+  if (!value) return value;
+  return value.replace(/,\s*$/, "").replace(/^"([\s\S]*)"$/, "$1");
+}
+
 export function domainFromUrl(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -54,8 +61,8 @@ export function readConfig(getEnv = defaultGetEnv) {
     },
     ahrefsApiKey: get("AHREFS_API_KEY"),
     google: {
-      clientEmail: get("GOOGLE_CLIENT_EMAIL"),
-      privateKey: get("GOOGLE_PRIVATE_KEY")?.replace(/\\n/g, "\n") ?? null,
+      clientEmail: unquote(get("GOOGLE_CLIENT_EMAIL")),
+      privateKey: unquote(get("GOOGLE_PRIVATE_KEY"))?.replace(/\\n/g, "\n") ?? null,
     },
     psiApiKey: get("PSI_API_KEY"),
   };
