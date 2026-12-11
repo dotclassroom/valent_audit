@@ -14,13 +14,27 @@ export function domainFromUrl(url) {
   }
 }
 
+// Accepts "https://www.example.com/", "www.example.com" or "example.com".
+// Returns a full URL, or null if the value isn't a usable web address.
+export function normaliseClientUrl(raw) {
+  if (!raw) return null;
+  const value = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const url = new URL(value);
+    return url.hostname.includes(".") ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function readConfig(getEnv = defaultGetEnv) {
   const get = (name) => {
     const value = getEnv(name);
     return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
   };
 
-  const clientUrl = get("CLIENT_URL");
+  const clientUrlRaw = get("CLIENT_URL");
+  const clientUrl = normaliseClientUrl(clientUrlRaw);
   const clientName = get("CLIENT_NAME") ?? domainFromUrl(clientUrl) ?? "Client";
   const brandTerms = (get("BRAND_TERMS") ?? clientName)
     .split(",")
@@ -33,6 +47,7 @@ export function readConfig(getEnv = defaultGetEnv) {
     client: {
       name: clientName,
       url: clientUrl,
+      urlRaw: clientUrlRaw,
       domain: domainFromUrl(clientUrl),
       gscSiteUrl: get("GSC_SITE_URL"),
       brandTerms,

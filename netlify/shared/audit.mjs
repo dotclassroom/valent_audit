@@ -8,6 +8,12 @@ import { fetchAhrefs } from "./sources/ahrefs.mjs";
 import { fetchGsc } from "./sources/gsc.mjs";
 import { fetchPsi, pickPsiUrls } from "./sources/psi.mjs";
 
+function clientUrlProblem(config) {
+  return config.client.urlRaw
+    ? `CLIENT_URL is set to "${config.client.urlRaw}", which isn't a web address the app can read. Use the homepage address, e.g. https://www.example.com/`
+    : "CLIENT_URL is not set, so there is no homepage to test. Add it in Netlify's environment variables and redeploy.";
+}
+
 async function settle(task) {
   try {
     return { ok: true, data: await task() };
@@ -42,7 +48,9 @@ export async function runAudit({ config, fetchImpl = fetch, now = new Date(), on
 
   const urls = pickPsiUrls(config.client.url, gsc.ok ? gsc.data.topPages : []);
   await onStep(`Running PageSpeed on ${urls.length} page${urls.length === 1 ? "" : "s"}`);
-  const psi = await settle(() => fetchPsi({ urls, apiKey: config.psiApiKey, fetchImpl }));
+  const psi = config.client.url
+    ? await settle(() => fetchPsi({ urls, apiKey: config.psiApiKey, fetchImpl }))
+    : { ok: false, error: clientUrlProblem(config) };
 
   return {
     ...base,

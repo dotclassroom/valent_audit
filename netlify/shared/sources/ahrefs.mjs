@@ -65,7 +65,7 @@ export function shapeAhrefs({ drHistory, refdomainsHistory, backlinks, topPages 
 
 export async function fetchAhrefs({ domain, apiKey, fetchImpl = fetch, today = new Date() }) {
   if (!apiKey) throw new Error("AHREFS_API_KEY is not set.");
-  if (!domain) throw new Error("CLIENT_URL is not set, so there is no domain to look up.");
+  if (!domain) throw new Error("CLIENT_URL is missing or isn't a web address the app can read, so there is no domain to look up.");
 
   const options = { apiKey, fetchImpl };
   const date = isoDate(today);

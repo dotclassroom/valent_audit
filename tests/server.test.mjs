@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { runAudit } from "../netlify/shared/audit.mjs";
 import { createSessionToken, passwordMatches, readCookie, verifySessionToken } from "../netlify/shared/auth.mjs";
-import { publicSetup, readConfig } from "../netlify/shared/config.mjs";
+import { normaliseClientUrl, publicSetup, readConfig } from "../netlify/shared/config.mjs";
 import { shapeAhrefs } from "../netlify/shared/sources/ahrefs.mjs";
 import { isBranded, periods, shapeGsc } from "../netlify/shared/sources/gsc.mjs";
 import { pickPsiUrls, summarisePsi } from "../netlify/shared/sources/psi.mjs";
@@ -187,4 +187,27 @@ test("sample mode needs no keys and produces every source", async () => {
   assert.equal(snapshot.sources.gsc.data.daily.length, 365);
   assert.equal(snapshot.sources.psi.data.runs.length, 12);
   assert.ok(snapshot.sources.ahrefs.data.domainRating > 0);
+});
+
+test("CLIENT_URL is accepted with or without https://, and rejected when unusable", () => {
+  assert.equal(normaliseClientUrl("https://www.acme-plant.test/"), "https://www.acme-plant.test/");
+  assert.equal(normaliseClientUrl("https://www.acme-plant.test"), "https://www.acme-plant.test/");
+  assert.equal(normaliseClientUrl("www.acme-plant.test"), "https://www.acme-plant.test/");
+  assert.equal(normaliseClientUrl("acme-plant.test"), "https://acme-plant.test/");
+  assert.equal(normaliseClientUrl("http://acme-plant.test/"), "http://acme-plant.test/");
+  assert.equal(normaliseClientUrl("not a url"), null);
+  assert.equal(normaliseClientUrl("localhost"), null);
+  assert.equal(normaliseClientUrl(null), null);
+  const config = readConfig((name) => ({ CLIENT_URL: "www.acme-plant.test" })[name]);
+  assert.equal(config.client.domain, "acme-plant.test");
+  assert.equal(publicSetup(config).configured.clientUrl, true);
+});
+
+test("PageSpeed explains a missing or unreadable CLIENT_URL", async () => {
+  const now = new Date("2026-12-09T10:00:00Z");
+  const missing = await runAudit({ config: readConfig(() => undefined), fetchImpl: async () => Response.json({}), now });
+  assert.match(missing.sources.psi.error, /CLIENT_URL is not set/);
+  const bad = await runAudit({ config: readConfig((name) => ({ CLIENT_URL: "not a url" })[name]), fetchImpl: async () => Response.json({}), now });
+  assert.match(bad.sources.psi.error, /is set to "not a url"/);
+  assert.equal(publicSetup(readConfig((name) => ({ CLIENT_URL: "not a url" })[name])).configured.clientUrl, false);
 });

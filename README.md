@@ -46,7 +46,7 @@ Set these under **Project configuration → Environment variables**. Tick **Cont
 | --- | --- | --- |
 | `DASHBOARD_PASSWORD` | a long random string | Required. The only login. |
 | `CLIENT_NAME` | `Example Client` | Shown in the header. |
-| `CLIENT_URL` | `https://www.example.com/` | Homepage. The Ahrefs domain is taken from this. |
+| `CLIENT_URL` | `https://www.example.com/` | Homepage. `www.example.com` also works. PageSpeed tests this page and the Ahrefs domain is taken from it. |
 | `GSC_SITE_URL` | `sc-domain:example.com` | Must match the Search Console property exactly. Domain property: `sc-domain:example.com`. URL-prefix property: `https://www.example.com/` (with trailing slash). |
 | `BRAND_TERMS` | `example` | Comma-separated. A query containing any of these counts as branded. Defaults to `CLIENT_NAME`. |
 | `AHREFS_API_KEY` | | Ahrefs → Account settings → API keys. |
