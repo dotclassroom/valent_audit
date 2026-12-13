@@ -25,6 +25,10 @@ export const api = {
     if (response.status === 401) window.location.href = "/login.html";
     if (!response.ok) throw new Error(`Couldn't start the audit (${response.status}).`);
   },
+  googleSites: () => request("/api/google/sites"),
+  async googleDisconnect() {
+    await request("/api/google/disconnect", { method: "POST" });
+  },
   async logout() {
     await fetch("/api/logout", { method: "POST", credentials: "same-origin" });
     window.location.href = "/login.html";

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
+import { GoogleConnection } from "./components/GoogleConnection.jsx";
 import { formatDateTime } from "./format.js";
 import { AuditBody, SECTION_LINKS } from "./sections.jsx";
 
@@ -10,15 +11,16 @@ function SetupChecklist({ setup }) {
   const items = [
     { done: setup.configured.clientUrl, label: "CLIENT_URL" },
     { done: setup.configured.ahrefs, label: "AHREFS_API_KEY" },
-    { done: setup.configured.gsc, label: "GSC_SITE_URL, GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY" },
+    { done: setup.configured.gscSite, label: "GSC_SITE_URL" },
+    { done: setup.configured.gscAuth, label: "a Search Console connection (see below)" },
     { done: setup.configured.psiKey, label: "PSI_API_KEY (without it PageSpeed usually fails on quota)" },
   ];
   const missing = items.filter((item) => !item.done);
   if (!missing.length) return null;
   return (
     <div className="notice" role="status">
-      <strong>Not set up yet:</strong> add {missing.map((item) => item.label).join("; ")} in Netlify's environment variables, then redeploy.
-      Audits still run; the sources without settings show an error. See the README.
+      <strong>Not set up yet:</strong> {missing.map((item) => item.label).join("; ")}. Settings go in Netlify's environment variables,
+      followed by a redeploy. Audits still run; the sources without settings show an error. See the README.
     </div>
   );
 }
@@ -36,7 +38,19 @@ function RunStatus({ run }) {
   return null;
 }
 
+// After Google sign-in the callback returns to /?google=connected or /?google=error&message=...
+function readGoogleReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const result = params.get("google");
+  if (!result) return null;
+  window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+  return result === "connected"
+    ? { ok: true, text: "Search Console connected. Check GSC_SITE_URL matches one of the properties listed, then run an audit." }
+    : { ok: false, text: params.get("message") || "Google sign-in didn't complete." };
+}
+
 export default function App() {
+  const [googleReturn] = useState(readGoogleReturn);
   const [setup, setSetup] = useState(null);
   const [run, setRun] = useState(null);
   const [audits, setAudits] = useState([]);
@@ -45,6 +59,11 @@ export default function App() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const pollTimer = useRef(null);
+
+  const refreshSetup = useCallback(async () => {
+    const status = await api.status();
+    setSetup(status.setup);
+  }, []);
 
   const loadAudits = useCallback(async (selectNewest = false) => {
     const { audits: list } = await api.audits();
@@ -173,7 +192,13 @@ export default function App() {
             {error}
           </div>
         )}
+        {googleReturn && (
+          <div className={googleReturn.ok ? "notice" : "source-error"} role="status">
+            {googleReturn.text}
+          </div>
+        )}
         {setup && <SetupChecklist setup={setup} />}
+        {setup && !setup.sampleMode && <GoogleConnection google={setup.google} onChange={refreshSetup} />}
         {snapshot?.mode === "sample" && (
           <div className="notice">
             <strong>Sample data.</strong> This audit was generated with SAMPLE_MODE on and describes a made-up business, not a real site.

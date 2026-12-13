@@ -5,7 +5,8 @@
 import { snapshotId } from "./dates.mjs";
 import { buildSampleSources, SAMPLE_CLIENT } from "./sample.mjs";
 import { fetchAhrefs } from "./sources/ahrefs.mjs";
-import { fetchGsc } from "./sources/gsc.mjs";
+import { gscTokenGetter } from "./google-oauth.mjs";
+import { fetchGsc, getGoogleAccessToken } from "./sources/gsc.mjs";
 import { fetchPsi, pickPsiUrls } from "./sources/psi.mjs";
 
 function clientUrlProblem(config) {
@@ -22,7 +23,7 @@ async function settle(task) {
   }
 }
 
-export async function runAudit({ config, fetchImpl = fetch, now = new Date(), onStep = async () => {}, getToken } = {}) {
+export async function runAudit({ config, googleConnection = null, fetchImpl = fetch, now = new Date(), onStep = async () => {}, getToken } = {}) {
   const startedAt = Date.now();
   const base = { id: snapshotId(now), createdAt: now.toISOString() };
 
@@ -41,7 +42,9 @@ export async function runAudit({ config, fetchImpl = fetch, now = new Date(), on
         brandTerms: config.client.brandTerms,
         fetchImpl,
         today: now,
-        ...(getToken ? { getToken } : {}),
+        getToken:
+          getToken ??
+          gscTokenGetter({ config, connection: googleConnection, fetchImpl, serviceAccountToken: getGoogleAccessToken }),
       }),
     ),
   ]);

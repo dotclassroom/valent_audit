@@ -4,6 +4,7 @@
 //   index              -> [{ id, createdAt, mode, sources: { ahrefs, gsc, psi } }], newest first
 //   snapshots/<id>     -> the full snapshot
 //   status             -> { state: "idle" | "running" | "done" | "error", ... }
+//   google-connection  -> { refreshToken, email, scope, connectedAt } for Search Console sign-in
 
 import { getStore } from "@netlify/blobs";
 
@@ -45,4 +46,16 @@ export async function writeStatus(status, store = auditStore()) {
 // A run that started less than 15 minutes ago and hasn't finished is still live.
 export function isRunInProgress(status, nowMs = Date.now()) {
   return status?.state === "running" && nowMs - Date.parse(status.startedAt) < RUN_TIMEOUT_MS;
+}
+
+export async function readGoogleConnection(store = auditStore()) {
+  return store.get("google-connection", { type: "json" });
+}
+
+export async function saveGoogleConnection(connection, store = auditStore()) {
+  await store.setJSON("google-connection", connection);
+}
+
+export async function deleteGoogleConnection(store = auditStore()) {
+  await store.delete("google-connection");
 }

@@ -6,7 +6,7 @@
 
 import { runAudit } from "../shared/audit.mjs";
 import { requireSession } from "../shared/http.mjs";
-import { isRunInProgress, readStatus, saveSnapshot, writeStatus } from "../shared/store.mjs";
+import { isRunInProgress, readGoogleConnection, readStatus, saveSnapshot, writeStatus } from "../shared/store.mjs";
 
 export default async (request) => {
   const [config, denied] = await requireSession(request);
@@ -21,6 +21,7 @@ export default async (request) => {
     await writeStatus({ state: "running", startedAt: startedAt.toISOString(), step: "Starting" });
     const snapshot = await runAudit({
       config,
+      googleConnection: await readGoogleConnection(),
       now: startedAt,
       onStep: (step) => writeStatus({ state: "running", startedAt: startedAt.toISOString(), step }),
     });

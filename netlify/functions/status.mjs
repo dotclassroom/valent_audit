@@ -2,7 +2,7 @@
 
 import { publicSetup } from "../shared/config.mjs";
 import { json, requireSession } from "../shared/http.mjs";
-import { isRunInProgress, readStatus } from "../shared/store.mjs";
+import { isRunInProgress, readGoogleConnection, readStatus } from "../shared/store.mjs";
 
 export default async (request) => {
   const [config, denied] = await requireSession(request);
@@ -14,7 +14,7 @@ export default async (request) => {
     ? { ...status, state: "error", error: "The audit stopped before finishing. Check the function log in Netlify." }
     : status;
 
-  return json({ run, setup: publicSetup(config) });
+  return json({ run, setup: publicSetup(config, await readGoogleConnection()) });
 };
 
 export const config = { path: "/api/status" };

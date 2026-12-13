@@ -63,21 +63,37 @@ export function readConfig(getEnv = defaultGetEnv) {
     google: {
       clientEmail: unquote(get("GOOGLE_CLIENT_EMAIL")),
       privateKey: unquote(get("GOOGLE_PRIVATE_KEY"))?.replace(/\\n/g, "\n") ?? null,
+      oauthClientId: unquote(get("GOOGLE_OAUTH_CLIENT_ID")),
+      oauthClientSecret: unquote(get("GOOGLE_OAUTH_CLIENT_SECRET")),
+      oauthRedirectUri: get("GOOGLE_OAUTH_REDIRECT_URI"),
     },
     psiApiKey: get("PSI_API_KEY"),
   };
 }
 
 // What the dashboard needs to show a setup checklist. Never includes secret values.
-export function publicSetup(config) {
+// `connection` is the stored Google sign-in, if any.
+export function publicSetup(config, connection = null) {
+  const serviceAccount = Boolean(config.google.clientEmail && config.google.privateKey);
+  const oauthReady = Boolean(config.google.oauthClientId && config.google.oauthClientSecret);
   return {
     client: { name: config.client.name, url: config.client.url, domain: config.client.domain },
     sampleMode: config.sampleMode,
     configured: {
       clientUrl: Boolean(config.client.url),
       ahrefs: Boolean(config.ahrefsApiKey),
-      gsc: Boolean(config.client.gscSiteUrl && config.google.clientEmail && config.google.privateKey),
+      gscSite: Boolean(config.client.gscSiteUrl),
+      gscAuth: Boolean((oauthReady && connection?.refreshToken) || serviceAccount),
       psiKey: Boolean(config.psiApiKey),
+    },
+    google: {
+      gscSiteUrl: config.client.gscSiteUrl,
+      oauthConfigured: oauthReady,
+      connected: Boolean(connection?.refreshToken),
+      email: connection?.email ?? null,
+      connectedAt: connection?.connectedAt ?? null,
+      serviceAccount,
+      authMode: connection?.refreshToken && oauthReady ? "oauth" : serviceAccount ? "service-account" : "none",
     },
   };
 }

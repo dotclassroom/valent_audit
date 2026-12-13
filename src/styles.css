@@ -160,3 +160,17 @@ tbody tr:hover { background: #fafbfc; }
 .source-psi .source-dot { background: #7a4fd6; }
 .source-none { background: transparent; border: 1px dashed #c9cdd2; color: var(--text-secondary); }
 .source-error .source-tag { margin-right: 4px; vertical-align: 1px; }
+
+/* Search Console connection */
+.connection { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; }
+.connection-on { display: block; }
+.connection-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.connection-actions { margin-left: auto; display: inline-flex; gap: 8px; }
+.connection .link-button { padding-top: 10px; }
+.site-list { margin-top: 10px; }
+.site-list table { max-width: 720px; }
+a.button { display: inline-block; text-decoration: none; border-radius: 6px; padding: 7px 14px; border: 1px solid transparent; font-weight: 600; }
+a.button.primary { background: var(--text-primary); color: #fff; }
+a.button.secondary { background: var(--surface); border-color: var(--border); color: var(--text-primary); font-weight: 400; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: var(--page); padding: 1px 4px; border-radius: 4px; }
+.error-text { color: var(--poor); }

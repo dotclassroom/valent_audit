@@ -45,7 +45,7 @@ test("config derives domain and brand terms, and never exposes secrets", () => {
   const exposed = JSON.stringify(publicSetup(config));
   assert.ok(!exposed.includes("secret-key"));
   assert.equal(publicSetup(config).configured.ahrefs, true);
-  assert.equal(publicSetup(config).configured.gsc, false);
+  assert.equal(publicSetup(config).configured.gscAuth, false);
 });
 
 test("Search Console periods allow for the data lag and don't overlap", () => {
