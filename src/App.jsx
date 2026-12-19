@@ -141,7 +141,7 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <span className="brand-name">Valent Audit</span>
+            <span className="brand-name">Valent Report</span>
             {client && (
               <span className="client">
                 {client.name}
