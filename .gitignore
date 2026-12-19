@@ -6,3 +6,6 @@ dist/
 !.env.example
 *.log
 .DS_Store
+
+# Private reference docs (repo is public)
+Valent Report — *.md

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
+    "@supabase/supabase-js": "^2.120.1",
     "google-auth-library": "^11.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
