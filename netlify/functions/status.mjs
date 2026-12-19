@@ -2,11 +2,18 @@
 
 import { publicSetup } from "../shared/config.mjs";
 import { json, requireSession } from "../shared/http.mjs";
+import { importLegacyBlobsOnce } from "../shared/legacy-blobs.mjs";
 import { isRunInProgress, readGoogleConnection, readStatus } from "../shared/store.mjs";
 
 export default async (request) => {
   const [config, denied] = await requireSession(request);
   if (denied) return denied;
+
+  try {
+    await importLegacyBlobsOnce();
+  } catch (error) {
+    console.error("Importing from Netlify Blobs failed; will retry on next load", error);
+  }
 
   const status = await readStatus();
   // A run that has gone quiet for longer than the background limit has died.

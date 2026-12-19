@@ -22,10 +22,10 @@ Each theme heading, card and KPI carries a coloured tag naming its source (GSC, 
 - **Run audit** calls a Netlify background function (`netlify/functions/run-audit-background.mjs`). It answers straight away and keeps working for up to 15 minutes. A run normally takes 1 to 3 minutes, mostly PageSpeed.
 - Ahrefs and Search Console are fetched in parallel. PageSpeed then runs on the homepage and the top Search Console pages, 3 at a time, with one retry per page.
 - Each source succeeds or fails on its own. A missing key shows an error in that section and the rest of the audit still saves.
-- Snapshots are stored as JSON in **Netlify Blobs** (store `audits`). The dashboard lists every past audit so you can compare runs.
+- Data is stored in **Supabase** (Postgres). The tables are created by `supabase/migrations/*.sql`. Snapshots go in `audit_snapshots`, and the dashboard lists every past audit so you can compare runs. Row-level security is on for every table with no policies, so only the server functions (using the secret key) can read or write.
 - A **password gate** (edge function `netlify/edge-functions/gate.mjs`) sends signed-out visitors to `/login.html`. Every function checks the session again. Sessions last 30 days and are signed with the password, so **changing the password signs everyone out**.
 - API keys stay in Netlify environment variables and are only used server-side. Nothing secret reaches the browser.
-- Search Console is read as a Google account you connect once from the dashboard (OAuth). The refresh token is kept in Netlify Blobs.
+- Search Console is read as a Google account you connect once from the dashboard (OAuth). The refresh token is encrypted (AES-256-GCM, `TOKEN_ENCRYPTION_KEY`) and kept in the `connections` table.
 
 ## Setup
 
@@ -46,6 +46,9 @@ Set these under **Project configuration → Environment variables**. Tick **Cont
 | Variable | Example | Notes |
 | --- | --- | --- |
 | `DASHBOARD_PASSWORD` | a long random string | Required. The only login. |
+| `SUPABASE_URL` | `https://abcd….supabase.co` | Required. Supabase → Project Settings → API Keys. Use a separate dev project for Deploy Previews, Branch deploys and local work. |
+| `SUPABASE_SECRET_KEY` | `sb_secret_…` | Required. Server-only; bypasses row-level security. Mark as secret. |
+| `TOKEN_ENCRYPTION_KEY` | 32 random bytes, base64 | Required to store sign-ins. Generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Changing it means signing in again. Mark as secret. |
 | `CLIENT_NAME` | `Example Client` | Shown in the header. |
 | `CLIENT_URL` | `https://www.example.com/` | Homepage. `www.example.com` also works. PageSpeed tests this page and the Ahrefs domain is taken from it. |
 | `GSC_SITE_URL` | `sc-domain:example.com` | Must match the Search Console property exactly. Domain property: `sc-domain:example.com`. URL-prefix property: `https://www.example.com/` (with trailing slash). |
@@ -86,7 +89,7 @@ Audits read Search Console as a Google account you sign in with once. That accou
 2. Click **Show the properties this account can see**. Copy the one you want into `GSC_SITE_URL` in Netlify, exactly as shown, and redeploy.
 3. Press **Run audit**.
 
-The sign-in is stored as a refresh token in the site's Netlify Blobs store, which only this site's functions can read. **Disconnect** deletes it and revokes it at Google. If you switch the app from Testing to In production after connecting, press **Reconnect** once so the new sign-in doesn't expire.
+The sign-in is stored as an encrypted refresh token in Supabase, which only this site's functions can read. **Disconnect** deletes it and revokes it at Google. If you switch the app from Testing to In production after connecting, press **Reconnect** once so the new sign-in doesn't expire.
 
 **Common sign-in errors**
 
@@ -113,7 +116,7 @@ After changing environment variables, redeploy (**Deploys → Trigger deploy**) 
 
 - **Ahrefs:** each audit uses roughly 550 to 600 API units (Domain Rating and referring domain history, backlink stats, top 20 pages). The exact figure is shown under Authority after each live run. The Lite plan includes 200,000 units a month.
 - **Search Console and PageSpeed Insights:** free within Google's quotas. One audit makes 5 Search Console queries and 12 PageSpeed runs.
-- **Netlify:** one background function run of a few minutes per audit, plus small blob storage.
+- **Netlify:** one background function run of a few minutes per audit, plus a small amount of Supabase storage.
 
 ## Local development
 
@@ -125,7 +128,7 @@ netlify dev               # http://localhost:8888
 npm test                  # server-side unit tests
 ```
 
-`netlify dev` runs the edge gate, functions and a local Blobs store together.
+`netlify dev` runs the edge gate and functions together. Local work uses the dev Supabase project set in `.env`.
 
 ## Project layout
 
