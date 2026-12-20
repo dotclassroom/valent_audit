@@ -141,7 +141,12 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <span className="brand-name">Valent Visibility Report</span>
+            <span className="brand-logo">
+              <img className="brand-mark" src="/brand/valent-mark-black.png" alt="" />
+              <img className="brand-wordmark" src="/brand/valent-wordmark-black.png" alt="Valent" />
+            </span>
+            <span className="brand-divider" aria-hidden="true" />
+            <span className="brand-name">Visibility Report</span>
             {client && (
               <span className="client">
                 {client.name}

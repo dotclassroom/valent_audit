@@ -4,29 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <title>Sign in · Valent Visibility Report</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" />
     <style>
       * { box-sizing: border-box; }
       body {
         margin: 0; min-height: 100vh; display: grid; place-items: center;
-        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        background: #f4f5f6; color: #191919;
+        font: 15px/1.45 "Aeonik", "TStar", "Helvetica Neue", Inter, Arial, sans-serif;
+        background: #FDFCFB; color: #07090B; -webkit-font-smoothing: antialiased;
       }
-      form { width: min(360px, 90vw); background: #fff; border: 1px solid #e3e5e8; border-radius: 10px; padding: 28px; }
-      h1 { font-size: 18px; margin: 0 0 4px; }
-      p { margin: 0 0 20px; color: #666; }
-      label { display: block; font-weight: 600; margin-bottom: 6px; }
-      input { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid #c9cdd2; border-radius: 6px; }
-      input:focus { outline: 2px solid #257de0; outline-offset: 1px; border-color: transparent; }
-      button { margin-top: 16px; width: 100%; padding: 10px; font: inherit; font-weight: 600; color: #fff; background: #191919; border: 0; border-radius: 6px; cursor: pointer; }
-      button:disabled { opacity: 0.6; cursor: wait; }
-      .error { margin-top: 12px; color: #b42318; min-height: 1.5em; }
+      form { position: relative; width: min(380px, 90vw); background: #fff; border: 1px solid #E7E3DE; border-radius: 8px; padding: 36px 32px 32px; }
+      form::before { content: ""; position: absolute; top: 0; left: 32px; right: 32px; height: 3px; background: #FF3C3D; }
+      .logo { display: flex; align-items: center; gap: 8px; margin-bottom: 28px; }
+      .logo .mark { width: 22px; height: 22px; }
+      .logo .wordmark { height: 17px; }
+      h1 { font-size: 32px; font-weight: 300; line-height: 1.15; margin: 0 0 8px; }
+      p { margin: 0 0 24px; color: #777; }
+      label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #777; margin-bottom: 6px; }
+      input { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid #D9D5D0; border-radius: 4px; background: #fff; }
+      input:focus { outline: 2px solid #FF3C3D; outline-offset: 1px; border-color: transparent; }
+      button { margin-top: 18px; width: 100%; padding: 11px; font: inherit; font-weight: 500; color: #fff; background: #07090B; border: 0; border-radius: 4px; cursor: pointer; }
+      button:disabled { opacity: 0.5; cursor: wait; }
+      .error { margin-top: 12px; color: #C42B2C; min-height: 1.5em; }
     </style>
   </head>
   <body>
     <form id="login">
-      <h1>Valent Visibility Report</h1>
+      <div class="logo">
+        <img class="mark" src="/brand/valent-mark-black.png" alt="" />
+        <img class="wordmark" src="/brand/valent-wordmark-black.png" alt="Valent" />
+      </div>
+      <h1>Visibility Report</h1>
       <p>Enter the dashboard password.</p>
       <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
